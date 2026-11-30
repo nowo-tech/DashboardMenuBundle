@@ -156,7 +156,7 @@ final readonly class DashboardUiConfig
         $this->formThemes = $themes;
 
         $this->includeUiKitCss       = is_bool($config['include_ui_kit_css'] ?? null) ? $config['include_ui_kit_css'] : true;
-        $this->headerActionsInLayout = is_bool($config['header_actions_in_layout'] ?? null) ? $config['header_actions_in_layout'] : false;
+        $this->headerActionsInLayout = is_bool($config['header_actions_in_layout'] ?? null) && $config['header_actions_in_layout'];
         $this->indexView             = $this->choice($config['index_view'] ?? null, self::INDEX_VIEWS) ?? 'list';
         $this->actionsColumn         = $this->choice($config['actions_column'] ?? null, self::ACTIONS_COLUMNS) ?? 'first';
         $this->rowActionDisplay      = $this->choice($config['row_action_display'] ?? null, self::ROW_ACTION_DISPLAYS);
