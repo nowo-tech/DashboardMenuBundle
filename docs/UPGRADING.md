@@ -3,6 +3,7 @@
 ## Table of contents
 
 - [Unreleased](#unreleased)
+- [To 2.31.2](#to-2312)
 - [To 2.31.1](#to-2311)
 - [To 2.31.0](#to-2310)
 - [To 2.30.0](#to-2300)
@@ -152,6 +153,14 @@
 - [0.0.1 (first release)](#001-first-release)
 
 ## Unreleased
+
+## To 2.31.2
+
+From **2.31.1**:
+
+```bash
+composer update nowo-tech/dashboard-menu-bundle
+```
 
 ## To 2.31.1
 
