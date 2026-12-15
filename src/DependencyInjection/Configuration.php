@@ -106,8 +106,30 @@ final class Configuration implements ConfigurationInterface
         $this->addMenuLayoutSection($root);
         $this->addDashboardSection($root);
         $this->addWebUiToSecuritySections($root);
+        $root->append($this->runtimeSettingsNode());
 
         return $treeBuilder;
+    }
+
+    /**
+     * 2.32 (REQ-RUNTIME-004): where the runtime settings (dashboard.pagination.per_page) come from. Env-only:
+     * compile-time wiring.
+     */
+    private function runtimeSettingsNode(): ArrayNodeDefinition
+    {
+        $node = (new TreeBuilder('runtime_settings'))->getRootNode();
+        $node
+            ->info('2.32 (REQ-RUNTIME-004): where the runtime settings (dashboard.pagination.per_page) come from. Env-only: compile-time wiring.')
+            ->addDefaultsIfNotSet()
+            ->children()
+                ->enumNode('source')
+                    ->info('config = the bundle configuration and env, the 2.31 behaviour; instance_settings = the "dashboard_menu" section of nowo-tech/instance-settings-bundle over the configuration. A host can also alias DashboardMenuConfigProviderInterface to its own provider.')
+                    ->values(['config', 'instance_settings'])
+                    ->defaultValue('config')
+                ->end()
+            ->end();
+
+        return $node;
     }
 
     /**

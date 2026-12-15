@@ -35,9 +35,15 @@ use Nowo\DashboardMenuBundle\Service\MenuItemViewCurrentMatcherInterface;
 use Nowo\DashboardMenuBundle\Service\MenuLocaleResolver;
 use Nowo\DashboardMenuBundle\Service\MenuTreeCacheInvalidator;
 use Nowo\DashboardMenuBundle\Service\MenuTreeLoader;
+use Nowo\DashboardMenuBundle\Settings\ConfiguredDashboardMenuConfigProvider;
+use Nowo\DashboardMenuBundle\Settings\DashboardMenuConfigProviderInterface;
+use Nowo\DashboardMenuBundle\Settings\DashboardMenuRuntimeSettingsSection;
+use Nowo\DashboardMenuBundle\Settings\InstanceSettingsDashboardMenuConfigProvider;
 use Nowo\DashboardMenuBundle\Twig\MenuExtension;
 use Nowo\DashboardMenuBundle\View\DashboardWebUi;
 use Nowo\DashboardMenuBundle\View\HeaderActionsPlacement;
+use Nowo\InstanceSettingsBundle\NowoInstanceSettingsBundle;
+use Nowo\InstanceSettingsBundle\Settings\InstanceSettingsInterface;
 use Nowo\TransactionDoctrine\Symfony\Conflict\ConflictResponsePolicy;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Asset\Package;
@@ -61,6 +67,7 @@ use function array_keys;
 use function array_reverse;
 use function implode;
 use function in_array;
+use function interface_exists;
 use function is_array;
 use function is_string;
 use function sprintf;
@@ -79,6 +86,14 @@ final class DashboardMenuExtension extends Extension implements PrependExtension
 {
     /** Container parameter holding `doctrine.entity_manager` (null: the manager that maps the entities), 2.18. */
     public const ENTITY_MANAGER_PARAMETER = 'nowo_dashboard_menu.doctrine.entity_manager';
+
+    /**
+     * @param string $instanceSettingsInterface InstanceSettings interface to probe (tests pass another one)
+     */
+    public function __construct(
+        private readonly string $instanceSettingsInterface = InstanceSettingsInterface::class,
+    ) {
+    }
 
     /**
      * Prepend twig_component.defaults so the bundle's Live Component has a matching namespace
@@ -527,6 +542,7 @@ final class DashboardMenuExtension extends Extension implements PrependExtension
         $container->setParameter(Configuration::ALIAS . '.dashboard.required_role', $legacyRole);
         $this->registerAccessChecker($container, $security);
         $this->registerAreas($container, $config);
+        $this->registerConfigProvider($container, $config['runtime_settings']['source']);
 
         if (!$container->has('clock')) {
             $container->register('clock', NativeClock::class);
@@ -705,6 +721,29 @@ final class DashboardMenuExtension extends Extension implements PrependExtension
         if (!$hasRules) {
             $container->removeDefinition(ConfiguredRouteMenuCurrentMatcher::class);
         }
+    }
+
+    /**
+     * 2.32 (REQ-RUNTIME-004): the settings port. {@see ConfiguredDashboardMenuConfigProvider} overrides nothing; with
+     * `runtime_settings.source: instance_settings` the Instance Settings provider and its `dashboard_menu` section are
+     * registered instead. The alias is set here, so a host alias in its own services wins.
+     */
+    private function registerConfigProvider(ContainerBuilder $container, string $source): void
+    {
+        $container->setDefinition(ConfiguredDashboardMenuConfigProvider::class, new Definition(ConfiguredDashboardMenuConfigProvider::class));
+        $default = ConfiguredDashboardMenuConfigProvider::class;
+        if ($source === 'instance_settings') {
+            if (!interface_exists($this->instanceSettingsInterface)) {
+                throw new InvalidConfigurationException('nowo_dashboard_menu.runtime_settings.source is "instance_settings", but nowo-tech/instance-settings-bundle is not installed. Install and enable it, or use source "config".');
+            }
+            $container->setDefinition(InstanceSettingsDashboardMenuConfigProvider::class, new Definition(InstanceSettingsDashboardMenuConfigProvider::class, [
+                new Reference(InstanceSettingsInterface::class),
+                new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+            ]));
+            $container->setDefinition(DashboardMenuRuntimeSettingsSection::class, (new Definition(DashboardMenuRuntimeSettingsSection::class))->addTag(NowoInstanceSettingsBundle::SECTION_TAG));
+            $default = InstanceSettingsDashboardMenuConfigProvider::class;
+        }
+        $container->setAlias(DashboardMenuConfigProviderInterface::class, $default)->setPublic(true);
     }
 
     public function getAlias(): string

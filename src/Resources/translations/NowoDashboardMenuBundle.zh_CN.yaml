@@ -294,3 +294,8 @@ form:
     name:
       label: '名称'
       placeholder: '例如 侧边栏（副本）'
+settings:
+  dashboard_menu:
+    label: "Dashboard Menu 设置"
+    intro: "启用分页时，菜单仪表板列表每页显示的菜单数量。留空则使用已配置的值。"
+    per_page: "每页菜单数 (1–500)"

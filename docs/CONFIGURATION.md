@@ -29,6 +29,10 @@
 - [Example](#example)
 - [Symfony UX Icons and icon prefix map](#symfony-ux-icons-and-icon-prefix-map)
 - [Collapsible menus](#collapsible-menus)
+- [Runtime settings (REQ-RUNTIME-004)](#runtime-settings-req-runtime-004)
+  - [Served by the port (may come from the database)](#served-by-the-port-may-come-from-the-database)
+  - [Every setting](#every-setting)
+  - [Serving it from the database](#serving-it-from-the-database)
 
 ## Structure
 
@@ -426,7 +430,7 @@ Options for the admin dashboard (list, create, edit, copy menus and manage items
 | `path_prefix`                 | *(deprecated)* | **Deprecated** alias of `web_ui.path_prefix`. Set the dashboard URL prefix in your app routing when importing `routes_dashboard.yaml` (e.g. in `config/routes.yaml` or the recipe’s `config/routes_nowo_dashboard_menu.yaml`). |
 | `route_name_exclude_patterns`  | `[]`           | Regex patterns to hide route names from the route selector (e.g. `['^_', '^web_profiler']`). |
 | `pagination.enabled`         | `true`         | Paginate the menus list. |
-| `pagination.per_page`        | `20`           | Menus per page. |
+| `pagination.per_page`        | `20`           | Menus per page. Since 2.32 it can be served at runtime, see [Runtime settings](#runtime-settings-req-runtime-004). |
 | `position_step`              | `100`          | Gap used by the dashboard “Re-index positions” action: within each sibling group (same parent), positions become `step`, `2*step`, `3*step`, … in current sort order. |
 | `modals`                      | see below      | Dialog sizes (UiKit `dialog` partial): `menu_form` (menu + import dialogs), `copy`, `item_form`: `normal`, `lg`, `xl`. `delete` is unused since 2.7 (UiKit confirm dialog). |
 | `ui`                          | see below      | **Deprecated (2.7)** 1.x admin chrome hooks. `classes.*` and `partials.pagination` are bridged into `nowo_ui_kit.theme.bundles.NowoDashboardMenuBundle`, `templates.*` mapped to `web_ui.templates`, `row_action_display` / `header_action_variants` / `form_themes` still applied, the rest has no effect. Mapping: [UPGRADING](UPGRADING.md#deprecated-configuration). |
@@ -626,3 +630,211 @@ The toggle button uses the menu’s **name** (or code) as label and a span with 
 .dashboard-menu-toggle-icon::after { content: "▾"; }
 .dashboard-menu-toggle[aria-expanded="false"] .dashboard-menu-toggle-icon::after { content: "▸"; }
 ```
+
+## Runtime settings (REQ-RUNTIME-004)
+
+Since 2.32.0 `dashboard.pagination.per_page` can be served by one port, `Nowo\DashboardMenuBundle\Settings\DashboardMenuConfigProviderInterface::current(): DashboardMenuConfig`. The consumer (`MenuDashboardController`) asks it on every request, never when the container is built, so a value saved in the database applies to the next request without a cache clear or a worker restart (FrankenPHP worker mode, no kernel reset). `DashboardMenuConfig` validates every value: a provider is never trusted. The same list is exposed in code as `DashboardMenuSettings::SETTINGS` / `settings()`, and `DashboardMenuSettings::runtimeKeys()` lists the keys the port serves; a test keeps the table below in step with the configuration tree (every key is listed).
+
+**Classification (REQ-RUNTIME-004 rule 6).** Only a plain display or business value is DB-capable: `per_page` (menus per page in the menu dashboard list). Everything else is env-only, read when the container is built and never from the database: resource limits, timeouts, rate limits and batch sizes; security controls (access, tenancy, encryption, data integrity or deletion); compile-time wiring (whether a service, listener, route, mapping or class exists, which class or service is used); and the UI values (labels, classes, templates, icons, locales), kept env-only for now. The bundle owns no secret that a database could hold.
+
+### Served by the port (may come from the database)
+
+| Key | Type and range | Default | Secret | Env-only | An invalid value |
+| --- | --- | --- | --- | --- | --- |
+| `per_page` (Instance Settings field of the `dashboard_menu` section; configuration `dashboard.pagination.per_page`) | int, 1..500 | the configured value | no | no | clamped (a stored `0` becomes `1`, so a stored value can never switch pagination off); a stored non-integer means no override |
+
+An empty field keeps the configured value. A stored value replaces `dashboard.pagination.per_page` on every request; a configured `0` or a disabled pagination is never re-enabled or disabled by it where that is a separate env-only switch.
+
+### Every setting
+
+`Env-only` = read when the container is built, never from the database.
+
+| Key | Type | Default | Secret | Env-only | Class and why |
+| --- | --- | --- | --- | --- | --- |
+| `api.enabled` | bool | `true` | no | yes | security control (access, tenancy, encryption, data integrity or deletion) |
+| `api.path_prefix` | string | `/api/menu` | no | yes | compile-time wiring: whether a service, listener, route, mapping or class exists, or which one |
+| `area_access_checker` | string | - | no | yes | security control (access, tenancy, encryption, data integrity or deletion) |
+| `area_default` | string | - | no | yes | compile-time wiring: whether a service, listener, route, mapping or class exists, or which one |
+| `area_fallback_when_denied` | bool | `false` | no | yes | security control (access, tenancy, encryption, data integrity or deletion) |
+| `area_locale_pattern` | string | `/^[a-z]{2}(?:[_-][A-Za-z]{2})?$/D` | no | yes | compile-time wiring: whether a service, listener, route, mapping or class exists, or which one |
+| `areas.*.current_routes.*` | list | `[]` | no | yes | compile-time wiring: whether a service, listener, route, mapping or class exists, or which one |
+| `areas.*.exclude_route_prefixes` | list | `[]` | no | yes | compile-time wiring: whether a service, listener, route, mapping or class exists, or which one |
+| `areas.*.home_route` | string | - | no | yes | compile-time wiring: whether a service, listener, route, mapping or class exists, or which one |
+| `areas.*.icon` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `areas.*.label` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `areas.*.menu` | string | - | no | yes | compile-time wiring: whether a service, listener, route, mapping or class exists, or which one |
+| `areas.*.path_prefixes` | list | `[]` | no | yes | compile-time wiring: whether a service, listener, route, mapping or class exists, or which one |
+| `areas.*.roles` | list | `[]` | no | yes | security control (access, tenancy, encryption, data integrity or deletion) |
+| `areas.*.route_prefixes` | list | `[]` | no | yes | compile-time wiring: whether a service, listener, route, mapping or class exists, or which one |
+| `cache.pool` | string | `cache.app` | no | yes | compile-time wiring: whether a service, listener, route, mapping or class exists, or which one |
+| `cache.ttl` | int | `60` | no | yes | resource limit / timeout / rate limit / batch size |
+| `conflict_response.retry_after` | string | - | no | yes | resource limit / timeout / rate limit / batch size |
+| `conflict_response.status` | string | - | no | yes | security control (access, tenancy, encryption, data integrity or deletion) |
+| `current_routes.*` | list | `[]` | no | yes | compile-time wiring: whether a service, listener, route, mapping or class exists, or which one |
+| `dashboard.autocomplete_bootstrap` | bool | `true` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.css_class_options.branch_expanded` | list | `["active-branch", "active-branch-has-children", ""]` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.css_class_options.children` | list | `["nav flex-column ms-2", "nav flex-column", "dropdown-menu"]` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.css_class_options.collapsed` | list | `["collapsed", ""]` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.css_class_options.current` | list | `["active", ""]` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.css_class_options.divider` | list | `["menu-divider", ""]` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.css_class_options.expanded` | list | `["expanded", ""]` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.css_class_options.has_children` | list | `["dropdown", "has-children", ""]` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.css_class_options.item` | list | `["nav-item", "dropdown-item", ""]` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.css_class_options.link` | list | `["nav-link", "dropdown-item", "nav-link link-secondary"]` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.css_class_options.menu` | list | `["nav flex-column", "nav flex-row", "dropdown-menu dropdown-menu-end", "nav flex-wrap gap-1"]` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.css_class_options.section` | list | `["menu-section", "navigation-header", ""]` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.css_class_options.section_child_item` | list | `["nav-item ms-0", "nav-item", ""]` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.css_class_options.section_child_link` | list | `["nav-link d-flex align-items-center ps-0", "nav-link py-0 d-flex align-items-center menu-title text-truncate ps-0", "nav-link", ""]` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.css_class_options.section_children` | list | `["nav flex-column list-unstyled ps-0", "nav flex-column ms-2", "nav flex-column", ""]` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.css_class_options.section_label` | list | `["menu-section-label", ""]` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.css_class_options.span` | list | `["d-flex align-items-center flex-nowrap", ""]` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.css_framework` | string | `bootstrap5` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.enabled` | bool | - | no | yes | security control (access, tenancy, encryption, data integrity or deletion) |
+| `dashboard.group_children_marker` | enum | `none` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.group_classes.chevron` | string | `menu-group-chevron` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.group_classes.dot` | string | `menu-group-dot` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.group_classes.label` | string | `menu-group-label` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.group_classes.toggle` | string | `menu-group-toggle` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.icon_selector_script_url` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.icon_set` | string | `bootstrap-icons` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.icon_size` | string | `1em` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.id_options` | list | `[]` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.import_export_rate_limit.enabled` | bool | `true` | no | yes | resource limit / timeout / rate limit / batch size |
+| `dashboard.import_export_rate_limit.interval` | int | `60` | no | yes | resource limit / timeout / rate limit / batch size |
+| `dashboard.import_export_rate_limit.limit` | int | `10` | no | yes | resource limit / timeout / rate limit / batch size |
+| `dashboard.import_max_bytes` | int | `2097152` | no | yes | resource limit / timeout / rate limit / batch size |
+| `dashboard.item_span_active` | bool | `false` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.layout_template` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.modals.copy` | string | `normal` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.modals.delete` | string | `normal` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.modals.item_form` | string | `lg` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.modals.menu_form` | string | `normal` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.nested_group_display` | enum | `collapsible` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.pagination.enabled` | bool | `true` | no | yes | resource limit / timeout / rate limit / batch size |
+| `dashboard.pagination.per_page` | int | `20` | no | **no** | display / business value (DB-capable) (DB-capable) |
+| `dashboard.path_prefix` | string | - | no | yes | compile-time wiring: whether a service, listener, route, mapping or class exists, or which one |
+| `dashboard.permission_key_choices` | list | `[]` | no | yes | security control (access, tenancy, encryption, data integrity or deletion) |
+| `dashboard.position_step` | int | `100` | no | yes | resource limit / timeout / rate limit / batch size |
+| `dashboard.required_role` | string | - | no | yes | security control (access, tenancy, encryption, data integrity or deletion) |
+| `dashboard.route_name_exclude_patterns` | list | `[]` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.stimulus_script_url` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.toggle_icon` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.actions_column` | enum | `first` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.badge` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.badge_base` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.badge_non_unanimous` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.badge_type` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.badge_unanimous` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.button_danger` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.button_ghost` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.button_link` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.button_primary` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.button_secondary` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.button_small` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.empty` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.empty_action` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.info_panel` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.inline_form` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.list` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.list_item` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.modal_actions` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.modal_content` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.modal_form` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.modal_loading` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.modal_message` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.modal_section` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.muted` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.page_header` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.row_action` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.row_action_danger` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.row_action_disabled` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.row_actions` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.search_form` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.search_input` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.sortable_body` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.sortable_header` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.sortable_panel` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.table` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.table_header_row` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.table_row` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.table_wrap` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.classes.toolbar` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.form_themes` | list | `[]` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.header_action_variants` | list | `[]` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.header_actions_in_layout` | bool | `false` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.include_ui_kit_css` | bool | `true` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.index_view` | enum | `list` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.partials.modal` | string | `@NowoDashboardMenuBundle/dashboard/_modal.html.twig` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.partials.pagination` | string | `@NowoDashboardMenuBundle/dashboard/_pagination.html.twig` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.partials.row_action_inner` | string | `@NowoDashboardMenuBundle/dashboard/_row_action_inner.html.twig` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.region_attribute` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.row_action_display` | enum | - | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.templates.copy_menu_partial` | string | `@NowoDashboardMenuBundle/dashboard/_copy_menu_partial.html.twig` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.templates.import_partial` | string | `@NowoDashboardMenuBundle/dashboard/_import_partial.html.twig` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.templates.index` | string | `@NowoDashboardMenuBundle/dashboard/index.html.twig` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.templates.item_form_partial` | string | `@NowoDashboardMenuBundle/dashboard/_item_form_partial.html.twig` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.templates.menu_form_partial` | string | `@NowoDashboardMenuBundle/dashboard/_menu_form_partial.html.twig` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.templates.modals` | string | `@NowoDashboardMenuBundle/dashboard/_menu_dashboard_modals.html.twig` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.templates.show` | string | `@NowoDashboardMenuBundle/dashboard/show.html.twig` | no | yes | UI value kept env-only for now (owner question) |
+| `dashboard.ui.templates.show_items_reorder` | string | `@NowoDashboardMenuBundle/dashboard/show_items_reorder.html.twig` | no | yes | UI value kept env-only for now (owner question) |
+| `default_locale` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `doctrine.connection` | string | `default` | no | yes | compile-time wiring: whether a service, listener, route, mapping or class exists, or which one |
+| `doctrine.entity_manager` | string | - | no | yes | compile-time wiring: whether a service, listener, route, mapping or class exists, or which one |
+| `doctrine.table_prefix` | string | `''` | no | yes | compile-time wiring: whether a service, listener, route, mapping or class exists, or which one |
+| `hub.cards.*.badge` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `hub.cards.*.intro` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `hub.cards.*.testid` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `hub.cards.*.tour` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `hub.exclude_routes` | list | `[]` | no | yes | UI value kept env-only for now (owner question) |
+| `hub.testid_prefix` | string | `dashboard-menu-hub-` | no | yes | UI value kept env-only for now (owner question) |
+| `icon_library_prefix_map` | list | `{"bootstrap-icons": "bi"}` | no | yes | UI value kept env-only for now (owner question) |
+| `locales` | string | `[]` | no | yes | UI value kept env-only for now (owner question) |
+| `menu_collapse.enabled` | bool | `false` | no | yes | UI value kept env-only for now (owner question) |
+| `menu_collapse.mode` | enum | `auto` | no | yes | UI value kept env-only for now (owner question) |
+| `menu_collapse.nested_default` | enum | `expanded` | no | yes | UI value kept env-only for now (owner question) |
+| `menu_collapse.storage_key` | string | `nowo.dashboardMenu.navCollapse` | no | yes | UI value kept env-only for now (owner question) |
+| `menu_layout.*.footer.*.id` | int | - | no | yes | UI value kept env-only for now (owner question) |
+| `menu_layout.*.footer.*.label` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `menu_layout.*.footer.*.route` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `menu_layout.*.sections.*.collapsed` | bool | `false` | no | yes | UI value kept env-only for now (owner question) |
+| `menu_layout.*.sections.*.collapsible` | bool | `true` | no | yes | UI value kept env-only for now (owner question) |
+| `menu_layout.*.sections.*.id` | int | - | no | yes | UI value kept env-only for now (owner question) |
+| `menu_layout.*.sections.*.label` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `menu_layout.*.sections.*.route` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `menu_layout.*.storage_key` | string | `nowo.dashboardMenu.sectionCollapse` | no | yes | UI value kept env-only for now (owner question) |
+| `menu_link_resolver_choices` | list | `[]` | no | yes | compile-time wiring: whether a service, listener, route, mapping or class exists, or which one |
+| `permission_checker_choices` | list | `[]` | no | yes | security control (access, tenancy, encryption, data integrity or deletion) |
+| `project` | string | - | no | yes | compile-time wiring: whether a service, listener, route, mapping or class exists, or which one |
+| `security.access_checker` | string | - | no | yes | security control (access, tenancy, encryption, data integrity or deletion) |
+| `security.access_roles` | list | `["ROLE_ADMIN"]` | no | yes | security control (access, tenancy, encryption, data integrity or deletion) |
+| `security.allow_unauthenticated` | bool | `false` | no | yes | security control (access, tenancy, encryption, data integrity or deletion) |
+| `strict_permission_checker` | bool | `false` | no | yes | security control (access, tenancy, encryption, data integrity or deletion) |
+| `web_ui.enabled` | bool | `false` | no | yes | compile-time wiring: whether a service, listener, route, mapping or class exists, or which one |
+| `web_ui.header_actions` | enum | `buttons` | no | yes | UI value kept env-only for now (owner question) |
+| `web_ui.index.intro` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `web_ui.index.intro_domain` | string | `NowoDashboardMenuBundle` | no | yes | UI value kept env-only for now (owner question) |
+| `web_ui.layout_template` | string | - | no | yes | UI value kept env-only for now (owner question) |
+| `web_ui.path_prefix` | string | `/admin/menus` | no | yes | compile-time wiring: whether a service, listener, route, mapping or class exists, or which one |
+| `web_ui.templates` | list | `[]` | no | yes | UI value kept env-only for now (owner question) |
+| `runtime_settings.source` | enum | `config` | no | yes | compile-time wiring: whether a service, listener, route, mapping or class exists, or which one |
+
+### Serving it from the database
+
+- **Do nothing**: the configuration serves the value, exactly as before.
+- **Instance Settings** (`nowo-tech/instance-settings-bundle` `^1.25` installed and enabled):
+
+  ```yaml
+  nowo_dashboard_menu:
+      runtime_settings:
+          source: instance_settings
+  ```
+
+  The `dashboard_menu` section appears in the settings admin (translated). A field left empty keeps the configured value; a stored value outside 1..500 is clamped and a non-integer is ignored; a store that cannot be read falls back to the configuration (the warning carries the exception class only). Without the bundle the build fails.
+- **Your own store**: alias the port to your service (no other override is needed):
+
+  ```yaml
+  services:
+      Nowo\DashboardMenuBundle\Settings\DashboardMenuConfigProviderInterface: '@App\Settings\DbDashboardMenuConfigProvider'
+  ```
+
+  Return a `DashboardMenuConfig`; it validates the values again. Keep the implementation worker-safe: no memo across requests, or reset it on `kernel.reset`.

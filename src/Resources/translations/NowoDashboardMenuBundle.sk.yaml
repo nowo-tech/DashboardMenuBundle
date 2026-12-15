@@ -294,3 +294,8 @@ form:
     name:
       label: 'Názov'
       placeholder: 'napr. Bočný panel (kópia)'
+settings:
+  dashboard_menu:
+    label: "Nastavenia Dashboard Menu"
+    intro: "Koľko ponúk zobrazí zoznam v paneli ponúk na jednej stránke (pri zapnutom stránkovaní). Nechajte pole prázdne, aby sa použila nakonfigurovaná hodnota."
+    per_page: "Ponúk na stránku (1–500)"

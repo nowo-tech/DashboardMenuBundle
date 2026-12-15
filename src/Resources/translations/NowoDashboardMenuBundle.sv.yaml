@@ -294,3 +294,8 @@ form:
     name:
       label: 'Namn'
       placeholder: 't.ex. Sidofält (kopia)'
+settings:
+  dashboard_menu:
+    label: "Inställningar för Dashboard Menu"
+    intro: "Hur många menyer listan i menypanelen visar per sida (när sidindelning är på). Lämna fältet tomt för att använda det konfigurerade värdet."
+    per_page: "Menyer per sida (1–500)"

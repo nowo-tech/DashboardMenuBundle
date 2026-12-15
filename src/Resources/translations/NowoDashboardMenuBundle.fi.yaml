@@ -294,3 +294,8 @@ form:
     name:
       label: 'Nimi'
       placeholder: 'esim. Sivupalkki (kopio)'
+settings:
+  dashboard_menu:
+    label: "Dashboard Menu -asetukset"
+    intro: "Kuinka monta valikkoa valikkopaneelin luettelo näyttää sivulla (kun sivutus on käytössä). Jätä kenttä tyhjäksi, jos haluat käyttää määritettyä arvoa."
+    per_page: "Valikoita sivua kohden (1–500)"

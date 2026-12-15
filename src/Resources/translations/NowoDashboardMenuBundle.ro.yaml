@@ -294,3 +294,8 @@ form:
     name:
       label: 'Nume'
       placeholder: 'ex. Bară laterală (copie)'
+settings:
+  dashboard_menu:
+    label: "Setări Dashboard Menu"
+    intro: "Câte meniuri afișează pe pagină lista din panoul de meniuri (cu paginarea activată). Lăsați câmpul gol pentru a folosi valoarea configurată."
+    per_page: "Meniuri pe pagină (1–500)"

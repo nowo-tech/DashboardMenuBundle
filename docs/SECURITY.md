@@ -8,6 +8,7 @@ Report vulnerabilities to the maintainers privately. Do not open public issues f
 - [Threat model](#threat-model)
 - [Secrets](#secrets)
 - [Logging policy](#logging-policy)
+- [Runtime settings (2.32.0, REQ-RUNTIME-004)](#runtime-settings-2320-req-runtime-004)
 - [Dependencies](#dependencies)
 - [Dashboard in sensitive environments](#dashboard-in-sensitive-environments)
 - [Menu JSON API](#menu-json-api-apimenucode)
@@ -47,6 +48,10 @@ Report vulnerabilities to the maintainers privately. Do not open public issues f
 | Permission-context values dropped for a value-object checker | `warning` | `bundle`, `menu`, dropped key names | the dropped values |
 
 Logging goes through the injected `Psr\Log\LoggerInterface` (no `dump` / `error_log`).
+
+## Runtime settings (2.32.0, REQ-RUNTIME-004)
+
+Only `dashboard.pagination.per_page` (menus per page in the menu dashboard list) may come from the database (opt-in `runtime_settings.source: instance_settings`, or a host provider). It is a display value, not a secret, a security control or an outbound endpoint, and `DashboardMenuConfig` clamps it to 1..500, so a stored value can change a page size and nothing else (a stored `0` becomes `1`: it can never switch pagination off). Env-only, never from the database: every other key of the configuration, in particular resource limits and rate limits, access and tenancy controls, encryption and retention settings, wiring and UI values. A store error is logged with the exception class only and the configured value applies.
 
 ## Dependencies
 

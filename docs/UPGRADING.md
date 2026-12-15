@@ -3,6 +3,7 @@
 ## Table of contents
 
 - [Unreleased](#unreleased)
+  - [Runtime settings (REQ-RUNTIME-004, 2.32.0)](#runtime-settings-req-runtime-004-2320)
 - [To 2.31.2](#to-2312)
 - [To 2.31.1](#to-2311)
 - [To 2.31.0](#to-2310)
@@ -153,6 +154,20 @@
 - [0.0.1 (first release)](#001-first-release)
 
 ## Unreleased
+
+### Runtime settings (REQ-RUNTIME-004, 2.32.0)
+
+Nothing is required: without any change `dashboard.pagination.per_page` comes from the configuration as in 2.31.
+
+To serve it from the database, install `nowo-tech/instance-settings-bundle` `^1.25` and set:
+
+```yaml
+nowo_dashboard_menu:
+    runtime_settings:
+        source: instance_settings
+```
+
+The `dashboard_menu` section then holds the `per_page` field; a field left empty keeps the configured value. To use your own store, alias `Nowo\DashboardMenuBundle\Settings\DashboardMenuConfigProviderInterface` to your service. See [CONFIGURATION](CONFIGURATION.md#runtime-settings-req-runtime-004).
 
 ## To 2.31.2
 

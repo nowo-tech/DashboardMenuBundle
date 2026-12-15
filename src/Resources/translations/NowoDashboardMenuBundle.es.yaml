@@ -294,3 +294,8 @@ form:
     name:
       label: Nombre
       placeholder: "ej. Sidebar (copia)"
+settings:
+  dashboard_menu:
+    label: "Ajustes de Dashboard Menu"
+    intro: "Cuántos menús muestra por página la lista del panel de menús (con la paginación activada). Deja el campo vacío para usar el valor configurado."
+    per_page: "Menús por página (1–500)"

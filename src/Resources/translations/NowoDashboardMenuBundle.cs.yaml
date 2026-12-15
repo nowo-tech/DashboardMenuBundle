@@ -294,3 +294,8 @@ form:
     name:
       label: 'Název'
       placeholder: 'např. Postranní panel (kopie)'
+settings:
+  dashboard_menu:
+    label: "Nastavení Dashboard Menu"
+    intro: "Kolik nabídek zobrazí seznam v panelu nabídek na jedné stránce (při zapnutém stránkování). Ponechte pole prázdné, aby se použila nakonfigurovaná hodnota."
+    per_page: "Nabídek na stránku (1–500)"

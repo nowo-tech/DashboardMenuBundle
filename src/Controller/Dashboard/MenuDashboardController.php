@@ -28,6 +28,7 @@ use Nowo\DashboardMenuBundle\Service\DashboardUiConfig;
 use Nowo\DashboardMenuBundle\Service\ImportExportRateLimiter;
 use Nowo\DashboardMenuBundle\Service\MenuExporter;
 use Nowo\DashboardMenuBundle\Service\MenuImporter;
+use Nowo\DashboardMenuBundle\Settings\DashboardMenuConfigProviderInterface;
 use Nowo\DashboardMenuBundle\View\DashboardPages;
 use Nowo\DashboardMenuBundle\View\DashboardWebUi;
 use Nowo\UiKitBundle\Dialog\RemoteDialog;
@@ -121,6 +122,7 @@ final class MenuDashboardController extends AbstractController
      * @param DashboardPages|null $pages UiKit view-model factory; null = built from the router
      * @param DashboardMenuTransaction|null $transaction the write unit of every action (2.23); null = one on $entityManager
      * @param DashboardMenuConflictAnswer|null $conflictAnswer the 409 answer of a lock conflict (2.23); null = 409, Retry-After 1
+     * @param DashboardMenuConfigProviderInterface|null $settings 2.32 (REQ-RUNTIME-004): asked on every request for a page size override; null = dashboard.pagination.per_page only
      */
     public function __construct(
         private readonly MenuRepository $menuRepository,
@@ -146,6 +148,7 @@ final class MenuDashboardController extends AbstractController
         private readonly ?DashboardPages $pages = null,
         private readonly ?DashboardMenuTransaction $transaction = null,
         private readonly ?DashboardMenuConflictAnswer $conflictAnswer = null,
+        private readonly ?DashboardMenuConfigProviderInterface $settings = null,
     ) {
     }
 
@@ -268,7 +271,7 @@ final class MenuDashboardController extends AbstractController
         $page   = max(1, (int) $request->query->get('page', 1));
 
         if ($this->paginationEnabled) {
-            $perPage    = $this->paginationPerPage;
+            $perPage    = $this->settings?->current()->perPage ?? $this->paginationPerPage;
             $total      = $this->menuRepository->countForDashboard($search);
             $totalPages = $total > 0 ? (int) ceil($total / $perPage) : 1;
             $page       = max(1, min($page, $totalPages > 0 ? $totalPages : 1));

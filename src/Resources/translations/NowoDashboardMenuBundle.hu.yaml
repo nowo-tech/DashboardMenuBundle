@@ -294,3 +294,8 @@ form:
     name:
       label: 'Név'
       placeholder: 'pl. Oldalsáv (másolat)'
+settings:
+  dashboard_menu:
+    label: "Dashboard Menu beállításai"
+    intro: "Hány menüt jelenít meg oldalanként a menüpanel listája (bekapcsolt lapozás esetén). Hagyja üresen a mezőt a beállított érték használatához."
+    per_page: "Menük oldalanként (1–500)"
