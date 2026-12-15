@@ -3,6 +3,7 @@
 ## Table of contents
 
 - [Unreleased](#unreleased)
+- [To 2.32.0](#to-2320)
   - [Runtime settings (REQ-RUNTIME-004, 2.32.0)](#runtime-settings-req-runtime-004-2320)
 - [To 2.31.2](#to-2312)
 - [To 2.31.1](#to-2311)
@@ -154,6 +155,14 @@
 - [0.0.1 (first release)](#001-first-release)
 
 ## Unreleased
+
+## To 2.32.0
+
+From **2.31.2**:
+
+```bash
+composer update nowo-tech/dashboard-menu-bundle
+```
 
 ### Runtime settings (REQ-RUNTIME-004, 2.32.0)
 
