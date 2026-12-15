@@ -294,3 +294,8 @@ form:
     name:
       label: 'Nom'
       placeholder: 'p. ex. Barra lateral (còpia)'
+settings:
+  dashboard_menu:
+    label: "Configuració de Dashboard Menu"
+    intro: "Quants menús mostra per pàgina la llista del tauler de menús (amb la paginació activada). Deixa el camp buit per usar el valor configurat."
+    per_page: "Menús per pàgina (1–500)"

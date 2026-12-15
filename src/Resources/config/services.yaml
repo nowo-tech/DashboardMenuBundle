@@ -249,6 +249,8 @@ services:
       $locales: '%nowo_dashboard_menu.locales%'
       $paginationEnabled: '%nowo_dashboard_menu.dashboard.pagination.enabled%'
       $paginationPerPage: '%nowo_dashboard_menu.dashboard.pagination.per_page%'
+      # 2.32 (REQ-RUNTIME-004): asked on every request; the extension aliases it (config or instance_settings).
+      $settings: '@Nowo\DashboardMenuBundle\Settings\DashboardMenuConfigProviderInterface'
       $modalSizes: '%nowo_dashboard_menu.dashboard.modals%'
       $iconSelectorScriptUrl: '%nowo_dashboard_menu.dashboard.icon_selector_script_url%'
       $stimulusScriptUrl: '%nowo_dashboard_menu.dashboard.stimulus_script_url%'

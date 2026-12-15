@@ -21,6 +21,9 @@ use Nowo\DashboardMenuBundle\Repository\MenuRepository;
 use Nowo\DashboardMenuBundle\Service\ImportExportRateLimiter;
 use Nowo\DashboardMenuBundle\Service\MenuExporter;
 use Nowo\DashboardMenuBundle\Service\MenuImporter;
+use Nowo\DashboardMenuBundle\Settings\DashboardMenuConfig;
+use Nowo\DashboardMenuBundle\Settings\DashboardMenuConfigProviderInterface;
+use Nowo\DashboardMenuBundle\Tests\Support\MutableDashboardMenuConfigProvider;
 use Nowo\DashboardMenuBundle\Tests\Unit\Concurrency\StorageErrors;
 use Nowo\DashboardMenuBundle\View\DashboardWebUi;
 use Nowo\TransactionDoctrine\Symfony\Conflict\ConflictResponsePolicy;
@@ -255,6 +258,42 @@ final class MenuDashboardControllerTest extends TestCase
         $request  = Request::create('/');
         $response = $controller->index($request);
         self::assertSame(200, $response->getStatusCode());
+    }
+
+    public function testIndexAsksTheSettingsPortOnEveryRequestWithoutARebuild(): void
+    {
+        $limits   = [];
+        $menuRepo = $this->createMock(MenuRepository::class);
+        $menuRepo->method('countForDashboard')->willReturn(0);
+        $menuRepo->method('findForDashboard')->willReturnCallback(static function (string $search, int $offset, int $limit) use (&$limits): array {
+            $limits[] = $limit;
+
+            return [];
+        });
+        $provider   = new MutableDashboardMenuConfigProvider();
+        $controller = $this->createController(menuRepository: $menuRepo, paginationEnabled: true, paginationPerPage: 20, settings: $provider);
+        $this->setControllerContainer($controller);
+
+        $controller->index(Request::create('/'));
+        $provider->config = new DashboardMenuConfig(75);
+        $controller->index(Request::create('/'));
+        $provider->config = new DashboardMenuConfig(0);
+        $controller->index(Request::create('/'));
+        $provider->config = new DashboardMenuConfig();
+        $controller->index(Request::create('/'));
+
+        self::assertSame([20, 75, 1, 20], $limits, 'no override: configured; stored: clamped; a stored 0 is never "load all"');
+    }
+
+    public function testStoredPageSizeNeverReEnablesADisabledPagination(): void
+    {
+        $menuRepo = $this->createMock(MenuRepository::class);
+        $menuRepo->expects(self::never())->method('countForDashboard');
+        $menuRepo->expects(self::once())->method('findForDashboard')->with('', 0)->willReturn([]);
+        $controller = $this->createController(menuRepository: $menuRepo, paginationEnabled: false, settings: new MutableDashboardMenuConfigProvider(new DashboardMenuConfig(5)));
+        $this->setControllerContainer($controller);
+
+        self::assertSame(200, $controller->index(Request::create('/'))->getStatusCode());
     }
 
     public function testIndexWithPaginationDisabled(): void
@@ -3157,6 +3196,7 @@ final class MenuDashboardControllerTest extends TestCase
         ?ImportExportRateLimiter $importExportRateLimiter = null,
         bool $itemFormLiveComponentEnabled = false,
         bool $menuLock = true,
+        ?DashboardMenuConfigProviderInterface $settings = null,
     ): MenuDashboardController {
         $menuRepo = $menuRepository ?? $this->createMock(MenuRepository::class);
         if ($menuLock && $menuRepo instanceof MockObject) {
@@ -3195,6 +3235,7 @@ final class MenuDashboardControllerTest extends TestCase
             $positionStep,
             $rateLimiter,
             $itemFormLiveComponentEnabled,
+            settings: $settings,
         );
     }
 

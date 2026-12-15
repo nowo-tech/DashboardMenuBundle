@@ -294,3 +294,8 @@ form:
     name:
       label: 'Ad'
       placeholder: 'ör. Kenar çubuğu (kopya)'
+settings:
+  dashboard_menu:
+    label: "Dashboard Menu ayarları"
+    intro: "Sayfalama açıkken menü panelindeki listenin sayfa başına gösterdiği menü sayısı. Yapılandırılmış değeri kullanmak için alanı boş bırakın."
+    per_page: "Sayfa başına menü (1–500)"

@@ -294,3 +294,8 @@ form:
     name:
       label: '名前'
       placeholder: '例: サイドバー（コピー）'
+settings:
+  dashboard_menu:
+    label: "Dashboard Menu の設定"
+    intro: "ページネーションが有効なとき、メニューダッシュボードの一覧が 1 ページに表示するメニュー数です。空欄にすると設定済みの値が使われます。"
+    per_page: "1 ページあたりのメニュー数 (1–500)"

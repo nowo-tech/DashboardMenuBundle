@@ -294,3 +294,8 @@ form:
     name:
       label: 'Navn'
       placeholder: 'f.eks. Sidepanel (kopi)'
+settings:
+  dashboard_menu:
+    label: "Innstillinger for Dashboard Menu"
+    intro: "Hvor mange menyer listen i menydashbordet viser per side (når sideinndeling er på). La feltet stå tomt for å bruke den konfigurerte verdien."
+    per_page: "Menyer per side (1–500)"

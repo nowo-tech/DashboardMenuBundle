@@ -294,3 +294,8 @@ form:
     name:
       label: Name
       placeholder: "z. B. Sidebar (Kopie)"
+settings:
+  dashboard_menu:
+    label: "Dashboard-Menu-Einstellungen"
+    intro: "Wie viele Menüs die Liste des Menü-Dashboards pro Seite zeigt (bei aktivierter Paginierung). Leer lassen, um den konfigurierten Wert zu verwenden."
+    per_page: "Menüs pro Seite (1–500)"

@@ -294,3 +294,8 @@ form:
     name:
       label: '이름'
       placeholder: '예: 사이드바(사본)'
+settings:
+  dashboard_menu:
+    label: "Dashboard Menu 설정"
+    intro: "페이지 나누기가 켜져 있을 때 메뉴 대시보드 목록이 페이지당 표시하는 메뉴 수입니다. 비워 두면 구성된 값을 사용합니다."
+    per_page: "페이지당 메뉴 수 (1–500)"

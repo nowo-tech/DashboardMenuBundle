@@ -294,3 +294,8 @@ form:
     name:
       label: 'Tên'
       placeholder: 'vd. Thanh bên (bản sao)'
+settings:
+  dashboard_menu:
+    label: "Cài đặt Dashboard Menu"
+    intro: "Số menu mà danh sách trong bảng điều khiển menu hiển thị trên mỗi trang (khi bật phân trang). Để trống để dùng giá trị đã cấu hình."
+    per_page: "Số menu mỗi trang (1–500)"

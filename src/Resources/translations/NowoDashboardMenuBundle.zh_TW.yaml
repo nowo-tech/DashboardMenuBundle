@@ -294,3 +294,8 @@ form:
     name:
       label: '名稱'
       placeholder: '例如 側邊欄（副本）'
+settings:
+  dashboard_menu:
+    label: "Dashboard Menu 設定"
+    intro: "啟用分頁時，選單儀表板清單每頁顯示的選單數量。留空則使用已設定的值。"
+    per_page: "每頁選單數 (1–500)"

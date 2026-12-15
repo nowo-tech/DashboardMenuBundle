@@ -294,3 +294,8 @@ form:
     name:
       label: 'Nama'
       placeholder: 'mis. Bilah samping (salinan)'
+settings:
+  dashboard_menu:
+    label: "Pengaturan Dashboard Menu"
+    intro: "Berapa banyak menu yang ditampilkan daftar dasbor menu per halaman (saat penomoran halaman aktif). Biarkan kosong untuk memakai nilai yang dikonfigurasi."
+    per_page: "Menu per halaman (1–500)"

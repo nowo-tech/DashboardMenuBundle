@@ -294,3 +294,8 @@ form:
     name:
       label: 'Nazwa'
       placeholder: 'np. Pasek boczny (kopia)'
+settings:
+  dashboard_menu:
+    label: "Ustawienia Dashboard Menu"
+    intro: "Ile menu wyświetla na stronie lista w panelu menu (przy włączonym stronicowaniu). Pozostaw pole puste, aby użyć skonfigurowanej wartości."
+    per_page: "Menu na stronę (1–500)"
