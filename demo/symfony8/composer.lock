@@ -1125,11 +1125,11 @@
         },
         {
             "name": "nowo-tech/dashboard-menu-bundle",
-            "version": "dev-chore/deps-symfony-sec-2026-12-16",
+            "version": "dev-chore/deps-sec-2026-12-17",
             "dist": {
                 "type": "path",
                 "url": "/var/dashboard-menu-bundle",
-                "reference": "000dde1fba2cb0ed30535ff3df0ad890249aa2a9"
+                "reference": "820ec5bd6afb9e556ac429863028662507951b9c"
             },
             "require": {
                 "doctrine/doctrine-bundle": "^2.8 || ^3.0",
@@ -1403,20 +1403,20 @@
         },
         {
             "name": "nowo-tech/icon-selector-bundle",
-            "version": "v1.4.3",
+            "version": "v1.9.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/nowo-tech/IconSelectorBundle.git",
-                "reference": "e9c09ee869d77f2497202250467c4fb2fd030534"
+                "reference": "28af9f5421661d94382a23d483b74a2732e71194"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nowo-tech/IconSelectorBundle/zipball/e9c09ee869d77f2497202250467c4fb2fd030534",
-                "reference": "e9c09ee869d77f2497202250467c4fb2fd030534",
+                "url": "https://api.github.com/repos/nowo-tech/IconSelectorBundle/zipball/28af9f5421661d94382a23d483b74a2732e71194",
+                "reference": "28af9f5421661d94382a23d483b74a2732e71194",
                 "shasum": ""
             },
             "require": {
-                "php": ">=8.2 <8.6",
+                "php": ">=8.2 <8.7",
                 "symfony/config": "^6.4 || ^7.0 || ^8.0",
                 "symfony/dependency-injection": "^6.4 || ^7.0 || ^8.0",
                 "symfony/form": "^6.4 || ^7.0 || ^8.0",
@@ -1431,7 +1431,7 @@
             },
             "require-dev": {
                 "friendsofphp/php-cs-fixer": "^3.0",
-                "igor-php/igor-php": "^0.10.0",
+                "igor-php/igor-php": "^0.10.0 || ^0.11.0 || ^0.12.0",
                 "nowo-tech/phpstan-frankenphp": "^1.0",
                 "phpstan/extension-installer": "^1.0",
                 "phpstan/phpstan": "^2.0",
@@ -1439,14 +1439,17 @@
                 "phpstan/phpstan-symfony": "^2.0",
                 "phpunit/phpunit": "^11.0",
                 "rector/rector": "^2.0",
+                "symfony/asset": "^6.4 || ^7.0 || ^8.0",
                 "symfony/browser-kit": "^6.4 || ^7.0 || ^8.0",
                 "symfony/dom-crawler": "^6.4 || ^7.0 || ^8.0",
                 "symfony/http-client": "^6.4 || ^7.0 || ^8.0",
+                "symfony/validator": "^6.4 || ^7.0 || ^8.0",
                 "symfony/yaml": "^6.4 || ^7.0 || ^8.0",
                 "vincentlanglet/twig-cs-fixer": "^4.0"
             },
             "suggest": {
-                "symfony/http-client": "Required when use_iconify_collection is true (to fetch full icon lists from api.iconify.design)"
+                "symfony/http-client": "Required when use_iconify_collection is true (to fetch full icon lists from api.iconify.design)",
+                "symfony/validator": "Required for the EmojiIcon constraint (validate emoji:<grapheme> values on entities / DTOs)"
             },
             "type": "symfony-bundle",
             "autoload": {
@@ -1494,7 +1497,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-10-25T10:17:01+00:00"
+            "time": "2026-12-13T17:00:02+00:00",
+            "published-time": "2026-12-13T17:04:53+00:00"
         },
         {
             "name": "nowo-tech/transaction-contract",
