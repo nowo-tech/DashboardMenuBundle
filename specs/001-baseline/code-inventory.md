@@ -2,9 +2,9 @@
 
 **Baseline spec**: [`spec.md`](spec.md)  
 **Package**: `nowo-tech/dashboard-menu-bundle`  
-**Last audited**: 2026-11-25 (REQ sweeps: 2.17–2.22 additions mapped 2026-11-16; 2.23–2.28 additions 2026-11-22; 2.29–2.31 additions 2026-11-25)
+**Last audited**: 2026-12-17 (2.32.0: 256/256 against `git ls-files src`, runtime settings sources added; REQ sweeps: 2.17–2.22 additions mapped 2026-11-16; 2.23–2.28 additions 2026-11-22; 2.29–2.31 additions 2026-11-25)
 
-Paths are relative to `src/`. This file proves that **every file tracked under `src/`** (`git ls-files src`, 249 files) is referenced by the baseline specification. Test-only files under `tests/` and demo trees are out of Packagist scope unless promoted in the spec.
+Paths are relative to `src/`. This file proves that **every file tracked under `src/`** (`git ls-files src`, 256 files) is referenced by the baseline specification. Test-only files under `tests/` and demo trees are out of Packagist scope unless promoted in the spec.
 
 ## Bundle & DI
 
@@ -407,6 +407,18 @@ Vitest specs live next to the TypeScript sources under `src/`; they are not load
 | `Resources/assets/src/logger-quiet.test.ts` | Vitest: quiet switch of the `scriptLoaded()` line (`data-nowo-console`, `NOWO_CONSOLE`) | FR-TEST-001, FR-UI-002 |
 | `Resources/assets/src/script-loaded.test.ts` | Vitest: menu-collapse and autocomplete entries log `script loaded` once, build time injected | FR-TEST-001, FR-UI-002 |
 
+## Sources added 2.32.0 (runtime settings, REQ-RUNTIME-004; sweep 2026-12-17)
+
+| Source file | Spec section | Requirement IDs |
+| --- | --- | --- |
+| `Settings/DashboardMenuConfigProviderInterface.php` | The port: `current(): DashboardMenuConfig`, a worker-safe snapshot of the runtime settings | FR-RT-001 |
+| `Settings/DashboardMenuConfig.php` | Runtime settings value object (`perPage` override clamped to 1..500, null = no override) | FR-RT-001 |
+| `Settings/ConfiguredDashboardMenuConfigProvider.php` | Default provider: the bundle configuration (the 2.31 behaviour) | FR-RT-001 |
+| `Settings/InstanceSettingsDashboardMenuConfigProvider.php` | Provider of `runtime_settings.source: instance_settings`: the Instance Settings section over the configuration | FR-RT-001 |
+| `Settings/DashboardMenuRuntimeSettingsSection.php` | The Instance Settings section of the bundle (fields, ranges, translations) | FR-RT-001 |
+| `Settings/DashboardMenuSettings.php` | Catalogue of every configuration key: type, default, secret flag, env-only flag and class | FR-RT-001 |
+| `Resources/assets/src/logger-once.test.ts` | Vitest: the "script loaded" line prints once per page (REQ-ASSETS-005) | FR-TEST-001, FR-UI-002 |
+
 ## Coverage summary
 
 | Category | Files | Mapped |
@@ -441,6 +453,7 @@ Vitest specs live next to the TypeScript sources under `src/`; they are not load
 | Additions 2.17–2.22 | 38 | 38 |
 | Additions 2.23–2.28 (sweep 2026-11-22) | 22 | 22 |
 | Additions 2.29–2.31 (sweep 2026-11-25) | 34 | 34 |
-| **Total production files (`git ls-files src`)** | **249** | **249** |
+| Additions 2.32.0 (sweep 2026-12-17) | 7 | 7 |
+| **Total production files (`git ls-files src`)** | **256** | **256** |
 
 Built JavaScript is documented as published output of TypeScript sources; maintainers rebuild when TS changes.
