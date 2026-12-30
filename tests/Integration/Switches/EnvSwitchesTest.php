@@ -9,6 +9,7 @@ use Nowo\DashboardMenuBundle\Security\AllowAllDashboardMenuAccessChecker;
 use Nowo\DashboardMenuBundle\Security\ConfigurableDashboardMenuAccessChecker;
 use Nowo\DashboardMenuBundle\Service\MenuTreeLoader;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
@@ -58,6 +59,45 @@ final class EnvSwitchesTest extends TestCase
         $this->expectException(InvalidConfigurationException::class);
         $this->expectExceptionMessage('"nowo_dashboard_menu.security.allow_unauthenticated" must be a literal true or false');
         $this->container($config, $file, $environment);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, string}>
+     */
+    public static function pages(): iterable
+    {
+        yield 'web_ui.enabled' => [['web_ui' => ['enabled' => self::SWITCH]], 'web_ui.enabled'];
+        yield 'dashboard.enabled' => [['dashboard' => ['enabled' => self::SWITCH], 'web_ui' => []], 'web_ui.enabled'];
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    #[DataProvider('pages')]
+    public function testASwitchOfThePagesRefusesAVariable(array $config, string $key): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessage('"nowo_dashboard_menu.' . $key . '" must be a literal true or false');
+        $this->container($config, uiKit: false);
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    #[DataProvider('pages')]
+    public function testASwitchOfThePagesRefusesAVariableWithUiKit(array $config): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->container($config);
+    }
+
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function testALiteralFalseTurnsThePagesOff(bool $uiKit): void
+    {
+        $container = $this->container(['web_ui' => ['enabled' => false]], uiKit: $uiKit);
+
+        self::assertFalse($container->getParameter('nowo_dashboard_menu.web_ui.enabled'));
     }
 
     /**
@@ -123,9 +163,9 @@ final class EnvSwitchesTest extends TestCase
      *
      * @param array<string, mixed> $config
      */
-    private function container(array $config, ?string $file = null, string $environment = 'test'): ContainerInterface
+    private function container(array $config, ?string $file = null, string $environment = 'test', bool $uiKit = true): ContainerInterface
     {
-        $kernel = new SwitchesKernel($config, $file, $environment);
+        $kernel = new SwitchesKernel($config, $file, $environment, $uiKit);
         $kernel->boot();
         $container = $kernel->getContainer()->get('test.service_container');
         assert($container instanceof ContainerInterface);

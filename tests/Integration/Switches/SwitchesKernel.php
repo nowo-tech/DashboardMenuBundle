@@ -31,7 +31,7 @@ final class SwitchesKernel extends Kernel
     /**
      * @param array<string, mixed> $config
      */
-    public function __construct(private readonly array $config, private readonly ?string $file, string $environment)
+    public function __construct(private readonly array $config, private readonly ?string $file, string $environment, private readonly bool $uiKit = true)
     {
         parent::__construct($environment, false);
     }
@@ -44,7 +44,9 @@ final class SwitchesKernel extends Kernel
         yield new SecurityBundle();
         yield new DoctrineBundle();
         yield new NowoFormKitBundle();
-        yield new NowoUiKitBundle();
+        if ($this->uiKit) {
+            yield new NowoUiKitBundle();
+        }
         yield new NowoDashboardMenuBundle();
     }
 

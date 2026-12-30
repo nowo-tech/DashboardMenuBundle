@@ -341,6 +341,7 @@ final class DashboardMenuExtension extends Extension implements PrependExtension
 
         $config = $this->processConfiguration(new Configuration(), $configs);
         self::assertLiteralBoolean('security.allow_unauthenticated', $config['security']['allow_unauthenticated']);
+        self::assertLiteralBoolean('web_ui.enabled', $config['web_ui']['enabled']);
         $connectionName = $config['doctrine']['connection'] ?? 'default';
 
         if ($container->getParameter('kernel.environment') === 'dev') {

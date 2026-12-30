@@ -171,6 +171,12 @@ when@dev:
             allow_unauthenticated: true # local demos only
 ```
 
+**`web_ui.enabled` (and its alias `dashboard.enabled`) as an environment variable** now stops the build too, with
+`"nowo_dashboard_menu.web_ui.enabled" must be a literal true or false`. Until now it counted as `true`: the dashboard
+pages stayed on also with the variable at `0`. If you meant to turn them off, write `false`; per environment, use
+`when@<env>`. With NowoUiKitBundle registered, a variable or a `%parameter%` in `dashboard.enabled` already stopped the
+build, with another message.
+
 **Users without the right role get 403 from the dashboard from now on. Check the menus for changes you do not know.** Clear and warm up the cache of each environment before you deploy.
 
 **`strict_permission_checker` as an environment variable** now follows the variable at run time. Until now it counted as `true`,
