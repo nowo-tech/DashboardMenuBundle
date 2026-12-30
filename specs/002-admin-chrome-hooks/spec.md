@@ -3,7 +3,7 @@
 **Feature Branch**: `002-admin-chrome-hooks`  
 **Created**: 2026-10-13  
 **Status**: Implemented (2.3.0)  
-**Input**: Consumer spec `symfony-beacon/specs/134-kit-upstream-improvements` FR-010 — expose the hooks a host needs so its forks of the dashboard pages shrink to a `layout_template` bridge plus config.
+**Input**: Consumer spec host application spec `134-kit-upstream-improvements` FR-010 — expose the hooks a host needs so its forks of the dashboard pages shrink to a `layout_template` bridge plus config.
 
 **Related docs**: [`docs/USAGE.md` — Customising the admin chrome](../../docs/USAGE.md#customising-the-admin-chrome), [`docs/CONFIGURATION.md`](../../docs/CONFIGURATION.md#dashboard), [`docs/UPGRADING.md`](../../docs/UPGRADING.md#to-230)
 
@@ -11,7 +11,7 @@
 
 ## Summary
 
-Hosts that embed the dashboard in their own admin shell (sidebar, page heading, design tokens, `<dialog>` modals, data tables) used to copy whole pages into `templates/bundles/NowoDashboardMenuBundle/`. Beacon carried ~1,187 lines of such copies. Most of the difference is **chrome** (classes, header / CTA placement, table vs list, row-action style, modal shell and footers, pagination partial), not behaviour. 2.3.0 exposes that chrome as configuration, blocks and partial paths, keeping the default output identical.
+Hosts that embed the dashboard in their own admin shell (sidebar, page heading, design tokens, `<dialog>` modals, data tables) used to copy whole pages into `templates/bundles/NowoDashboardMenuBundle/`. The host application carried ~1,187 lines of such copies. Most of the difference is **chrome** (classes, header / CTA placement, table vs list, row-action style, modal shell and footers, pagination partial), not behaviour. 2.3.0 exposes that chrome as configuration, blocks and partial paths, keeping the default output identical.
 
 ---
 
@@ -35,18 +35,18 @@ Hosts that embed the dashboard in their own admin shell (sidebar, page heading, 
 
 ## Tests
 
-- `tests/Unit/Templates/DashboardChromeHooksTest.php` — real Twig environment (`DashboardTemplateRenderer`: UiKit macros, form / translation / routing / asset / CSRF extensions, strict variables): default chrome, host config (Beacon-like), table view + empty state, template-map block override, show / reorder hooks, translated badges (`es`), modal bodies, row-action display modes, modals template map, compile check of every dashboard template.
+- `tests/Unit/Templates/DashboardChromeHooksTest.php` — real Twig environment (`DashboardTemplateRenderer`: UiKit macros, form / translation / routing / asset / CSRF extensions, strict variables): default chrome, host config (host-like), table view + empty state, template-map block override, show / reorder hooks, translated badges (`es`), modal bodies, row-action display modes, modals template map, compile check of every dashboard template.
 - `tests/Unit/Service/DashboardUiConfigTest.php` — value object + configuration tree (defaults, validation, typo rejection).
 - `tests/Unit/Templates/ChromeTranslationsTest.php` — the new keys in all 31 locales.
 - `tests/Unit/Twig/MenuExtensionTest.php`, `tests/Unit/DependencyInjection/DashboardMenuExtensionTest.php` — function / global / parameter wiring.
 
 ---
 
-## Beacon fork verdicts (consumer: `symfony-beacon/templates/bundles/NowoDashboardMenuBundle/`)
+## Host fork verdicts (consumer: host application `templates/bundles/NowoDashboardMenuBundle/`)
 
 Diffed against the 2.2.4 vendor templates (identical to this repository's 2.2.4 tag). Classification: **chrome** = classes, button styles, header / CTA placement, panel wrappers, table classes, row actions, pagination partial, empty states, modal shell / footers, form theme; **behaviour** = data, routes, CSRF, JS hooks, product logic.
 
-Host config that replaces the forks (Beacon side, FR-024):
+Host config that replaces the forks (host side, FR-024):
 
 ```yaml
 nowo_dashboard_menu:
@@ -102,13 +102,13 @@ nowo_dashboard_menu:
 
 plus one line in `kit/menu_dashboard_layout.html.twig`: `{% set kit_admin_header_actions = nowo_dashboard_menu_header_actions|default('') %}`.
 
-| Beacon file (lines) | Differences found | Verdict |
+| Host file (lines) | Differences found | Verdict |
 |---------------------|-------------------|---------|
 | `dashboard/base.html.twig` (51) | No `nowo-ui.css` append (chrome); JSON island / `dashboard.js` tag identical; `csp_nonce()` vs request attribute `csp_nonce` (same value: http-hardening stores the nonce in that attribute); default layout / framework fallbacks unused (config sets them). | **Can be deleted** — `ui.include_ui_kit_css: false`. |
 | `dashboard/index.html.twig` (193) | CTAs in `kit_admin_header_actions`; table instead of list; `btn-ghost` / `btn-primary` / `btn-danger`; `_action_inner` text actions; `panel` + `data-table` + `data-testid`; empty row inside the table; `kit/_pagination`; `<dialog>` new-menu modal; search via host `search_query_form()` + `form/_fields` (host REQ-TWIG-005 rule for host templates; the bundle `SearchQueryType` already has placeholder / aria-label); code column shows the raw icon name. All chrome. | **Can be deleted** — `header_actions_in_layout`, `index_view: table`, class map, `region_attribute`, `partials.pagination`, `partials.modal`. Leftovers handled in host CSS: `no-underline` on link buttons, cell padding utilities. If the exact search markup must stay: **shrink to ~12 lines** with `ui.templates.index` overriding `dashboard_search`. |
-| `dashboard/show.html.twig` (304) | CTAs (reorder link, export, copy, edit, config, re-index, cycles, add item) in the header; no back link / `<h1>` (layout heading); actions column last; `panel` property boxes; Beacon badge colours; text row actions with flat move buttons; translated "No permission keys" (host key); hard-coded "Unanimous" / "Non-unanimous" (line 186) and "Label (xx)"; `csrf_action_form()` fallbacks for forms the controller always passes. All chrome / i18n. | **Can be deleted** — `header_actions_in_layout`, `actions_column: last`, class map, `row_action_display: text`, `region_attribute`; badges / "No permission keys" / "Pos" now use bundle keys `dashboard.unanimous`, `dashboard.non_unanimous`, `dashboard.no_permission_keys`, `dashboard.position_short` (FR-022: drop the host `dashboard_menu_admin.no_permission_keys` message). Nuances: "Edit menu" uses `button_primary` (Beacon: ghost) and the move buttons stay in a stacked group (`.nowo-dashboard-menu-move-stack { flex-direction: row }` in host CSS). For a ghost "Edit menu": **shrink to ~45 lines** overriding `dashboard_header_actions` via `ui.templates.show`. |
+| `dashboard/show.html.twig` (304) | CTAs (reorder link, export, copy, edit, config, re-index, cycles, add item) in the header; no back link / `<h1>` (layout heading); actions column last; `panel` property boxes; the host application badge colours; text row actions with flat move buttons; translated "No permission keys" (host key); hard-coded "Unanimous" / "Non-unanimous" (line 186) and "Label (xx)"; `csrf_action_form()` fallbacks for forms the controller always passes. All chrome / i18n. | **Can be deleted** — `header_actions_in_layout`, `actions_column: last`, class map, `row_action_display: text`, `region_attribute`; badges / "No permission keys" / "Pos" now use bundle keys `dashboard.unanimous`, `dashboard.non_unanimous`, `dashboard.no_permission_keys`, `dashboard.position_short` (FR-022: drop the host `dashboard_menu_admin.no_permission_keys` message). Nuances: "Edit menu" uses `button_primary` (the host application: ghost) and the move buttons stay in a stacked group (`.nowo-dashboard-menu-move-stack { flex-direction: row }` in host CSS). For a ghost "Edit menu": **shrink to ~45 lines** overriding `dashboard_header_actions` via `ui.templates.show`. |
 | `dashboard/show_items_reorder.html.twig` (110) | Same header CTAs (+ "Table view"); `panel` instead of card; `<h3>` title; `data-testid="dashboard-menu-sortable"`; reorder form through `form_row` + host `form/_fields`; `csrf_action_form()` fallback. Chrome. | **Can be deleted** — `header_actions_in_layout`, `sortable_*` classes, `region_attribute`. Title tag (`<span class="fw-semibold">` vs `<h3>`) via CSS, or **shrink to ~6 lines** overriding `dashboard_sortable_header`. |
-| `dashboard/_menu_dashboard_modals.html.twig` (94) | `<dialog class="nowo-ui-modal confirm-dialog">` shells with panel / header / body; `confirm-dialog--wide` for the item modal; loading lead; delete forms wrap the whole panel with Beacon footer; `csrf_action_form('#')` fallbacks when the page did not pass the delete forms. Chrome (ids, body ids and form ids preserved). | **Can be deleted** — `partials.modal` (one shell, reusable by the other kits; `modal_size_class == 'modal-lg'` → `confirm-dialog--wide`) + `modal_loading`, `modal_message`, `modal_actions`, `button_*`. Nuance: the delete `<form>` sits inside the body instead of wrapping the panel (same look with the footer class). |
+| `dashboard/_menu_dashboard_modals.html.twig` (94) | `<dialog class="nowo-ui-modal confirm-dialog">` shells with panel / header / body; `confirm-dialog--wide` for the item modal; loading lead; delete forms wrap the whole panel with the host application footer; `csrf_action_form('#')` fallbacks when the page did not pass the delete forms. Chrome (ids, body ids and form ids preserved). | **Can be deleted** — `partials.modal` (one shell, reusable by the other kits; `modal_size_class == 'modal-lg'` → `confirm-dialog--wide`) + `modal_loading`, `modal_message`, `modal_actions`, `button_*`. Nuance: the delete `<form>` sits inside the body instead of wrapping the panel (same look with the footer class). |
 | `dashboard/_menu_form_partial.html.twig` (40) | Form / content / section / footer classes; Cancel button; `flat_hidden_fields()` instead of the raw `_section` hidden input (host template rule only). Chrome. | **Can be deleted** — `modal_form`, `modal_content`, `modal_section`, `modal_actions`. Section spacing (`flex flex-col gap-3`, `hr` colour) in host CSS. |
 | `dashboard/_item_form_partial.html.twig` (151) | Same as the menu partial; field ids / JS toggles unchanged. Chrome. | **Can be deleted** — same keys. |
 | `dashboard/_copy_menu_partial.html.twig` (18) | Form / content / footer classes, help text inside the content, no `max-width`. Chrome. | **Can be deleted** — same keys (`max-width` is dropped when `modal_form` is set). |
