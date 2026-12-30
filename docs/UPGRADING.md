@@ -156,6 +156,28 @@
 
 ## Unreleased
 
+From **2.32.0**. No database schema change. Nothing to do when the options below are unset, literals or a `%parameter%` that
+holds a literal.
+
+**`security.allow_unauthenticated` as an environment variable** (`%env(bool:NAME)%`), directly or through a parameter: the
+build now stops with `"nowo_dashboard_menu.security.allow_unauthenticated" must be a literal true or false`. The option counted as
+`true` whatever the variable said: the dashboard did not ask your roles or your `security.access_checker`.
+Remove the option, or write the value in the environment that needs it:
+
+```yaml
+when@dev:
+    nowo_dashboard_menu:
+        security:
+            allow_unauthenticated: true # local demos only
+```
+
+**Users without the right role get 403 from the dashboard from now on. Check the menus for changes you do not know.** Clear and warm up the cache of each environment before you deploy.
+
+**`strict_permission_checker` as an environment variable** now follows the variable at run time. Until now it counted as `true`,
+or the build stopped with `Environment variables "bool:NAME" are never used`. The variable must exist in every environment;
+empty text, or text that is not a boolean, counts as `false`: a menu whose checker cannot
+be resolved then hides its items with permission keys and logs an error, instead of an exception.
+
 ## To 2.32.0
 
 From **2.31.2**:

@@ -545,7 +545,7 @@ Canonical REQ-UI-002 keys under `nowo_dashboard_menu.security`:
 | --- | --- | --- |
 | `access_roles` | `[ROLE_ADMIN]` | User must be granted **at least one** role for dashboard CRUD. Empty list **denies** access (fail-closed) unless `access_checker` is set; to rely on the firewall only, use e.g. `[IS_AUTHENTICATED_FULLY]`. |
 | `access_checker` | `null` | Optional service id implementing `DashboardMenuAccessCheckerInterface`. |
-| `allow_unauthenticated` | `false` | **DEV/DEMO only.** When `true`, dashboard may load without SecurityBundle / login. Production **MUST** keep `false`. |
+| `allow_unauthenticated` | `false` | **DEV/DEMO only.** When `true`, dashboard may load without SecurityBundle / login. Production **MUST** keep `false`. Literal `true` or `false`, or a `%parameter%` that holds one: it is read while the container is built, so `%env(bool:NAME)%` is refused. Use `when@dev` or `config/packages/dev/` to set it per environment. |
 
 ```yaml
 nowo_dashboard_menu:
