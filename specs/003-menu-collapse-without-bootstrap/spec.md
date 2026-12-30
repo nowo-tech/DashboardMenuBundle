@@ -3,7 +3,7 @@
 **Feature Branch**: `003-menu-collapse-without-bootstrap`  
 **Created**: 2026-10-13  
 **Status**: Implemented (2.6.0)  
-**Input**: Consumer spec `symfony-beacon/specs/138-kit-medium-extractions` FR-020 (KIT-MENU-COLLAPSE) — nested menu items collapse without Bootstrap JS, state remembered under a configurable key. Host reference: the host application `assets/controllers/menu_nested_collapse_controller.ts` (Stimulus polyfill of the bundle's `data-bs-toggle="collapse"` markup, state under `beacon.navCollapse`).
+**Input**: Consumer spec host application spec `138-kit-medium-extractions` FR-020 (KIT-MENU-COLLAPSE) — nested menu items collapse without Bootstrap JS, state remembered under a configurable key. Host reference: the host application `assets/controllers/menu_nested_collapse_controller.ts` (Stimulus polyfill of the bundle's `data-bs-toggle="collapse"` markup, state under `beacon.navCollapse`).
 
 **Related docs**: [`docs/USAGE.md` — Nested collapse without Bootstrap JS](../../docs/USAGE.md#nested-collapse-without-bootstrap-js), [`docs/CONFIGURATION.md` — menu_collapse](../../docs/CONFIGURATION.md#menu_collapse), [`docs/UPGRADING.md`](../../docs/UPGRADING.md#to-260)
 

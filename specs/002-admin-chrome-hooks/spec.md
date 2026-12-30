@@ -3,7 +3,7 @@
 **Feature Branch**: `002-admin-chrome-hooks`  
 **Created**: 2026-10-13  
 **Status**: Implemented (2.3.0)  
-**Input**: Consumer spec `symfony-beacon/specs/134-kit-upstream-improvements` FR-010 — expose the hooks a host needs so its forks of the dashboard pages shrink to a `layout_template` bridge plus config.
+**Input**: Consumer spec host application spec `134-kit-upstream-improvements` FR-010 — expose the hooks a host needs so its forks of the dashboard pages shrink to a `layout_template` bridge plus config.
 
 **Related docs**: [`docs/USAGE.md` — Customising the admin chrome](../../docs/USAGE.md#customising-the-admin-chrome), [`docs/CONFIGURATION.md`](../../docs/CONFIGURATION.md#dashboard), [`docs/UPGRADING.md`](../../docs/UPGRADING.md#to-230)
 
@@ -42,7 +42,7 @@ Hosts that embed the dashboard in their own admin shell (sidebar, page heading, 
 
 ---
 
-## Host fork verdicts (consumer: `symfony-beacon/templates/bundles/NowoDashboardMenuBundle/`)
+## Host fork verdicts (consumer: host application `templates/bundles/NowoDashboardMenuBundle/`)
 
 Diffed against the 2.2.4 vendor templates (identical to this repository's 2.2.4 tag). Classification: **chrome** = classes, button styles, header / CTA placement, panel wrappers, table classes, row actions, pagination partial, empty states, modal shell / footers, form theme; **behaviour** = data, routes, CSRF, JS hooks, product logic.
 
