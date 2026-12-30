@@ -4,6 +4,7 @@
 
 - [PHP line coverage gate](#php-line-coverage-gate)
 - [Justified exclusions](#justified-exclusions)
+- [TypeScript / JavaScript coverage gate](#typescript--javascript-coverage-gate)
 - [How to refresh](#how-to-refresh)
 
 ## PHP line coverage gate
