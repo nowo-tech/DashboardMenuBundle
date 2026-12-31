@@ -69,6 +69,7 @@ use function implode;
 use function in_array;
 use function interface_exists;
 use function is_array;
+use function is_bool;
 use function is_string;
 use function sprintf;
 use function trim;
@@ -338,7 +339,9 @@ final class DashboardMenuExtension extends Extension implements PrependExtension
             $loader->load('services_live_component.yaml');
         }
 
-        $config         = $this->processConfiguration(new Configuration(), $configs);
+        $config = $this->processConfiguration(new Configuration(), $configs);
+        self::assertLiteralBoolean('security.allow_unauthenticated', $config['security']['allow_unauthenticated']);
+        self::assertLiteralBoolean('web_ui.enabled', $config['web_ui']['enabled']);
         $connectionName = $config['doctrine']['connection'] ?? 'default';
 
         if ($container->getParameter('kernel.environment') === 'dev') {
@@ -393,7 +396,7 @@ final class DashboardMenuExtension extends Extension implements PrependExtension
         // from a factory (wireRuntimeLocales()).
         $container->setParameter(Configuration::ALIAS . '.default_locale_resolved', ConfiguredLocales::defaultLocale($runtimeLocales ? [] : $locales, $defaultLocale));
         $container->setParameter(Configuration::ALIAS . '.permission_checker_choices', $config['permission_checker_choices'] ?? []);
-        $container->setParameter(Configuration::ALIAS . '.strict_permission_checker', (bool) ($config['strict_permission_checker'] ?? false));
+        $container->setParameter(Configuration::ALIAS . '.strict_permission_checker', $config['strict_permission_checker'] ?? false);
         $container->setParameter(Configuration::ALIAS . '.menu_link_resolver_choices', $config['menu_link_resolver_choices'] ?? []);
 
         $container->register(MenuLocaleResolver::class, MenuLocaleResolver::class)
@@ -645,6 +648,17 @@ final class DashboardMenuExtension extends Extension implements PrependExtension
     }
 
     /**
+     * Options that decide what the container holds: an environment variable is a placeholder string here, so its value is
+     * not known.
+     */
+    private static function assertLiteralBoolean(string $path, mixed $value): void
+    {
+        if (!is_bool($value)) {
+            throw new InvalidConfigurationException(sprintf('"%s.%s" must be a literal true or false (or a %%parameter%% that holds one): it is read while the container is built, so an environment variable such as "%%env(bool:NAME)%%" cannot change it. To set it per environment, use when@<env> or config/packages/<env>/.', Configuration::ALIAS, $path));
+        }
+    }
+
+    /**
      * @param array{access_checker: ?string, access_roles: list<string>, allow_unauthenticated: bool} $security
      */
     private function registerAccessChecker(ContainerBuilder $container, array $security): void
@@ -659,7 +673,7 @@ final class DashboardMenuExtension extends Extension implements PrependExtension
         $hasAuthorizationChecker = $container->hasDefinition('security.authorization_checker')
             || $container->hasAlias('security.authorization_checker');
 
-        if ($security['allow_unauthenticated'] && !$hasAuthorizationChecker) {
+        if ($security['allow_unauthenticated'] === true && !$hasAuthorizationChecker) {
             $accessCheckerId = 'nowo_dashboard_menu.access_checker.allow_all';
             $container->setDefinition($accessCheckerId, new Definition(AllowAllDashboardMenuAccessChecker::class));
             $container->setAlias(DashboardMenuAccessCheckerInterface::class, $accessCheckerId);

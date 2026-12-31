@@ -397,7 +397,7 @@ Pages, blocks and view models: [TEMPLATES.md](TEMPLATES.md).
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `enabled` | `false` | Enable the dashboard routes (import `routes_dashboard.yaml`); when `false` they answer 404. Replaces `dashboard.enabled`. |
+| `enabled` | `false` | Enable the dashboard routes (import `routes_dashboard.yaml`); when `false` they answer 404. Literal value only: `%env(...)%` is refused. Replaces `dashboard.enabled`. |
 | `path_prefix` | `/admin/menus` | The prefix you import `routes_dashboard.yaml` with (informational; lock it in `security.access_control`). Replaces `dashboard.path_prefix`. |
 | `layout_template` | `null` | Layout the scaffolds extend instead of `nowo_ui_kit.layouts.admin`. Must render the UiKit canonical blocks (`nowo_ui_content`…). A 1.x layout that renders `nowo_dashboard_menu_content` is wrapped in a deprecated bridge. Replaces `dashboard.layout_template`. |
 | `header_actions` | `buttons` | *(opt-in)* `buttons`: one button per header action. `page_actions`: the header actions of the menus list, menu and reorder pages are items of UiKit's page-actions menu (split header, no filled primary button); a host compact header reads the same `PageHeader::$actions`. UiKit 2.21+. |
@@ -545,7 +545,7 @@ Canonical REQ-UI-002 keys under `nowo_dashboard_menu.security`:
 | --- | --- | --- |
 | `access_roles` | `[ROLE_ADMIN]` | User must be granted **at least one** role for dashboard CRUD. Empty list **denies** access (fail-closed) unless `access_checker` is set; to rely on the firewall only, use e.g. `[IS_AUTHENTICATED_FULLY]`. |
 | `access_checker` | `null` | Optional service id implementing `DashboardMenuAccessCheckerInterface`. |
-| `allow_unauthenticated` | `false` | **DEV/DEMO only.** When `true`, dashboard may load without SecurityBundle / login. Production **MUST** keep `false`. |
+| `allow_unauthenticated` | `false` | **DEV/DEMO only.** When `true`, dashboard may load without SecurityBundle / login. Production **MUST** keep `false`. Literal `true` or `false`, or a `%parameter%` that holds one: it is read while the container is built, so `%env(bool:NAME)%` is refused. Use `when@dev` or `config/packages/dev/` to set it per environment. |
 
 ```yaml
 nowo_dashboard_menu:
