@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Table of contents
 
 - [[Unreleased]](#unreleased)
+- [[2.32.1] - 2026-12-31](#2321---2026-12-31)
 - [[2.32.0] - 2026-12-15](#2320---2026-12-15)
 - [[2.31.2] - 2026-12-13](#2312---2026-12-13)
 - [[2.31.1] - 2026-11-26](#2311---2026-11-26)
@@ -143,11 +144,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.32.1] - 2026-12-31
+
 ### Fixed
 
 - **`security.allow_unauthenticated` takes a literal value.** It is read while the container is built, so the value of an
   environment variable (`%env(bool:NAME)%`) was not taken into account. The build now stops with a message that names the
-  option. A literal, or a `%parameter%` that holds a literal, works as before. See [UPGRADING](UPGRADING.md#unreleased).
+  option. A literal, or a `%parameter%` that holds a literal, works as before. See [UPGRADING](UPGRADING.md#to-2321).
 - **`web_ui.enabled` (and its alias `dashboard.enabled`) takes a literal value** for the same reason: with an
   environment variable the pages were always on. The build now stops with a message that names the option.
 - **`strict_permission_checker` given as an environment variable** follows it at run time. Before, it counted as `true` or the
@@ -2089,7 +2092,7 @@ Default output is byte-identical: unset actions keep their bundle variant (`butt
 - **Recipe:** Symfony Flex recipe for config and routes.
 - **Docs:** INSTALLATION, CONFIGURATION, USAGE, CONTRIBUTING, CHANGELOG, UPGRADING, RELEASE, SECURITY, ENGRAM, DEMO, DEVELOPMENT.
 
-[Unreleased]: https://github.com/nowo-tech/DashboardMenuBundle/compare/v2.32.0...HEAD
+[Unreleased]: https://github.com/nowo-tech/DashboardMenuBundle/compare/v2.32.1...HEAD
 [2.2.4]: https://github.com/nowo-tech/DashboardMenuBundle/compare/v2.2.3...v2.2.4
 [2.2.3]: https://github.com/nowo-tech/DashboardMenuBundle/compare/v2.2.2...v2.2.3
 [2.2.2]: https://github.com/nowo-tech/DashboardMenuBundle/compare/v2.2.1...v2.2.2
